@@ -1,12 +1,21 @@
 #pragma once
 
+#include "coding/string_utf8_multilang.hpp"
+
 #include "base/buffer_vector.hpp"
+
+#include "std/target_os.hpp"
 
 #include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
+
+#if defined(OMIM_OS_ANDROID)
+/// Reads the current Java locale, which can change without restarting the app.
+std::string GetAndroidSystemLanguage();
+#endif
 
 namespace languages
 {
@@ -17,6 +26,9 @@ std::string GetPreferred();
 
 /// @return Original language code for the current user in the form "en-US", "zh-Hant".
 std::string GetCurrentOrig();
+
+/// Native names in picker order. The editor's default name, when included, comes last.
+StringUtf8Multilang::Languages GetSortedLanguages(bool includeServiceLangs, std::string const & locale);
 
 /// @return @a lang in our Twine translations compatible format, e.g. "en", "pt" or "zh-Hant".
 /// Drops the region but keeps the Chinese script.
