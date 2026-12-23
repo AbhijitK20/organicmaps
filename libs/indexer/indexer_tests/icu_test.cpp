@@ -2,6 +2,7 @@
 
 #include "indexer/transliteration_loader.hpp"
 
+#include "platform/localization.hpp"
 #include "platform/platform.hpp"
 #include "platform/platform_tests_support/scoped_dir.hpp"
 
@@ -12,10 +13,8 @@
 
 #include "base/file_name_utils.hpp"
 
-#include <unicode/coll.h>
-#include <unicode/locid.h>
+#include <unicode/utypes.h>
 
-#include <memory>
 #include <string>
 
 namespace icu_test
@@ -26,11 +25,8 @@ UNIT_TEST(ICU_Collation)
 
   auto const checkOrder = [](char const * locale, char const * first, char const * second)
   {
-    UErrorCode status = U_ZERO_ERROR;
-    std::unique_ptr<icu::Collator> collator(icu::Collator::createInstance(icu::Locale(locale), status));
-    TEST(U_SUCCESS(status), (locale, u_errorName(status)));
-    collator->setAttribute(UCOL_NUMERIC_COLLATION, UCOL_ON, status);
-    TEST_EQUAL(collator->compareUTF8(first, second, status), UCOL_LESS, (locale, first, second, u_errorName(status)));
+    platform::StringCollator const collator(locale);
+    TEST(collator(first, second), (locale, first, second));
   };
 
   checkOrder("pl-PL", "Day ٤", "Day 10");

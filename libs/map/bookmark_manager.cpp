@@ -33,6 +33,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <functional>
 #include <limits>
 #include <unordered_set>
 
@@ -1619,9 +1620,7 @@ void BookmarkManager::SortByName(std::vector<SortBookmarkData> const & bookmarks
   for (auto const & mark : bookmarksForSort)
     sortedMarks.push_back(&mark);
 
-  std::stable_sort(sortedMarks.begin(), sortedMarks.end(),
-                   [&collator](SortBookmarkData const * lhs, SortBookmarkData const * rhs)
-  { return collator.Less(lhs->m_name, rhs->m_name); });
+  std::ranges::stable_sort(sortedMarks, std::cref(collator), &SortBookmarkData::m_name);
 
   // Put all bookmarks into one block
   SortedBlock bookmarkBlock;
@@ -1652,13 +1651,12 @@ void BookmarkManager::GetSortedCategoryImpl(SortParams const & params,
   case SortingType::ByType: SortByType(bookmarksForSort, sortedBlocks); break;
   case SortingType::ByName:
   {
-    auto const collator =
-        platform::CreateStringCollator(params.m_locale.empty() ? languages::GetCurrentOrig() : params.m_locale);
+    platform::StringCollator const collator(params.m_locale.empty() ? languages::GetCurrentOrig() : params.m_locale);
     auto const unnamedLast = [&collator](std::string const & lhs, std::string const & rhs)
-    { return !lhs.empty() && (rhs.empty() || collator->Less(lhs, rhs)); };
+    { return !lhs.empty() && (rhs.empty() || collator(lhs, rhs)); };
     std::ranges::stable_sort(tracksForSort, unnamedLast, &SortTrackData::m_name);
     std::ranges::stable_sort(areasForSort, unnamedLast, &SortAreaData::m_name);
-    SortByName(bookmarksForSort, *collator, sortedBlocks);
+    SortByName(bookmarksForSort, collator, sortedBlocks);
     break;
   }
   default: UNREACHABLE();
