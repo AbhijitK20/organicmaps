@@ -1,5 +1,7 @@
 #pragma once
 
+#include "base/gmtime.hpp"
+
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -127,10 +129,10 @@ inline std::string DebugPrint(char32_t t)
 
 inline std::string DebugPrint(std::chrono::time_point<std::chrono::system_clock> const & ts)
 {
-  auto t = std::chrono::system_clock::to_time_t(ts);
-  std::string str = std::ctime(&t);
-  str.erase(std::remove(str.begin(), str.end(), '\n'), str.end());
-  return str;
+  // The text of std::ctime(), which is not thread-safe.
+  std::tm const tm = base::LocalTime(std::chrono::system_clock::to_time_t(ts));
+  char buf[64];
+  return {buf, std::strftime(buf, sizeof(buf), "%a %b %e %H:%M:%S %Y", &tm)};
 }
 
 template <typename U, typename V>

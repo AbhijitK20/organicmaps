@@ -1,7 +1,14 @@
 #include "testing/testing.hpp"
 
-#include "base/logging.hpp"
+#include "base/gmtime.hpp"
+#include "base/scope_guard.hpp"
 #include "base/timer.hpp"
+
+#include "std/target_os.hpp"
+
+#include <cstdlib>
+#include <ctime>
+#include <string>
 
 UNIT_TEST(Timer_Seconds)
 {
@@ -17,10 +24,46 @@ UNIT_TEST(Timer_Seconds)
   TEST_NOT_EQUAL(t1, t2, ("Timer values should not be equal"));
 }
 
-UNIT_TEST(Timer_CurrentStringTime)
+UNIT_TEST(Timer_LocalTime)
 {
-  LOG(LINFO, (base::FormatCurrentTime()));
+  // A winter and a summer day, and now.
+  for (time_t const time : {time_t(1354482514), time_t(1500000000), std::time(nullptr)})
+  {
+    std::tm const expected = *std::localtime(&time);
+    std::tm const actual = base::LocalTime(time);
+    TEST_EQUAL(actual.tm_year, expected.tm_year, (time));
+    TEST_EQUAL(actual.tm_mon, expected.tm_mon, (time));
+    TEST_EQUAL(actual.tm_mday, expected.tm_mday, (time));
+    TEST_EQUAL(actual.tm_hour, expected.tm_hour, (time));
+    TEST_EQUAL(actual.tm_min, expected.tm_min, (time));
+    TEST_EQUAL(actual.tm_sec, expected.tm_sec, (time));
+    TEST_EQUAL(actual.tm_isdst, expected.tm_isdst, (time));
+  }
 }
+
+#ifndef OMIM_OS_WINDOWS
+UNIT_TEST(Timer_LocalTime_ZoneChange)
+{
+  // The time zone of a phone changes while the app runs.
+  char const * tz = getenv("TZ");
+  std::string const oldTz = tz ? tz : "";
+  SCOPE_GUARD(restoreZone, [&]()
+  {
+    if (tz)
+      setenv("TZ", oldTz.c_str(), 1 /* overwrite */);
+    else
+      unsetenv("TZ");
+    tzset();
+  });
+
+  // 2017-07-14 02:40:00 UTC. The sign of a POSIX zone is reversed: UTC-3 is 3 hours ahead of UTC.
+  time_t const time = 1500000000;
+  setenv("TZ", "UTC", 1 /* overwrite */);
+  TEST_EQUAL(base::LocalTime(time).tm_hour, 2, ());
+  setenv("TZ", "UTC-3", 1 /* overwrite */);
+  TEST_EQUAL(base::LocalTime(time).tm_hour, 5, ());
+}
+#endif
 
 UNIT_TEST(Timer_TimestampConversion)
 {

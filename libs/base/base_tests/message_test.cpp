@@ -2,6 +2,8 @@
 
 #include "base/internal/message.hpp"
 
+#include <chrono>
+#include <ctime>
 #include <string>
 #include <string_view>
 
@@ -30,4 +32,14 @@ UNIT_TEST(DebugPrint_StringView)
   TEST_EQUAL(DebugPrint(slice), std::string("a\0b", 3), ());
   TEST_EQUAL(base::Message("value", slice), std::string("value a\0b", 9), ());
   TEST_EQUAL(DebugPrint(std::string_view{}), "", ());
+}
+
+UNIT_TEST(DebugPrint_TimePoint)
+{
+  // The same text as from std::ctime(), without the line end.
+  auto const now = std::chrono::system_clock::now();
+  time_t const time = std::chrono::system_clock::to_time_t(now);
+  std::string expected = std::ctime(&time);
+  expected.pop_back();
+  TEST_EQUAL(DebugPrint(now), expected, ());
 }

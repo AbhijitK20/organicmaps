@@ -1,18 +1,16 @@
 #include "routing/opening_hours_serdes.hpp"
 
 #include "base/assert.hpp"
+#include "base/gmtime.hpp"
 #include "base/stl_helpers.hpp"
 
-#include <chrono>
+#include <ctime>
 
 namespace
 {
 uint16_t GetCurrentYear()
 {
-  auto const now = std::chrono::system_clock::now();
-  std::time_t nowCType = std::chrono::system_clock::to_time_t(now);
-  auto parts = std::localtime(&nowCType);
-  return 1900 + parts->tm_year;
+  return static_cast<uint16_t>(1900 + base::GmTime(std::time(nullptr)).tm_year);
 }
 
 osmoh::RuleSequence GetTwentyFourHourRule()

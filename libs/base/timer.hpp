@@ -51,8 +51,6 @@ public:
   static double LocalTime();
 };
 
-std::string FormatCurrentTime();
-
 /// Generates timestamp for a specified day.
 /// \param year     The number of years since 1900.
 /// \param month    The number of month since January, in the range 0 to 11.
