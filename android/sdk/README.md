@@ -182,10 +182,11 @@ see `Container.onNavigationStartPending()`. Deleting the source track ends its r
 
 ## Release consumers
 
-The SDK packages consumer R8 rules for JNI access by name. Resource shrinking needs
-separate checks: resources such as bookmark icons are resolved with `Resources.getIdentifier()`
-(see `Icon` and `Utils`). Keep the map attribution visible and
-include the project's existing [code](../../LICENSE) and
+The SDK packages consumer R8 rules for JNI access by name. It also packages
+resource-shrinker rules for its unit strings, place type names and
+bookmark icons, which are looked up by name (see `sdk_keep.xml`). Hosts should add
+`tools:keep` rules for other resources they look up by name. Keep the map attribution
+visible and include the project's existing [code](../../LICENSE) and
 [binary-data](../../DATA_LICENSE.txt) licensing information in your integration.
 
 ## Documentation and local publication

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- These resources are looked up by name, so the resource shrinker cannot see their usages. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/kilometers_per_hour,@string/miles_per_hour,@string/day,@string/hour,@string/minute,@string/second,@string/m,@string/km,@string/ft,@string/mi,@string/type.*,@drawable/ic_bookmark_*"/>
